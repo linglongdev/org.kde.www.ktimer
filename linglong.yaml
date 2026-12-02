@@ -1,0 +1,52 @@
+version: "1"
+
+package:
+  id: org.kde.www.ktimer
+  name: ktimer
+  version: "21.8.0.1"
+  kind: app
+  description: |
+    KTimer is a countdown timer for running commands after a delay.
+    The countdown can be paused or set to loop continuously.
+
+command:
+  - /opt/apps/org.kde.www.ktimer/files/bin/ktimer
+
+base: org.deepin.base/23.1.0
+runtime: org.deepin.runtime.dtk/23.1.0
+
+sources:
+  - kind: archive
+    url: https://share.cicd.getdeepin.org/ziggy-pool/linyaps-apps-packaging-CI/25M8.top500-init.stage-1.sysRepo/ktimer_21.08.0.orig.tar.gz
+    digest: 94e94d2a236902ac24ee258bf01ebc1e65b3a808f5723d9a4ea7f315924a4ad0
+    name: ktimer
+
+build: |
+  cd /project/linglong/sources/ktimer/ktimer-21.08.0
+  cmake -B build \
+    -DCMAKE_INSTALL_PREFIX="$PREFIX" \
+    -DCMAKE_INSTALL_LIBDIR=lib \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_TESTING=OFF
+  cmake --build build -j"$(nproc)"
+  cmake --build build --target install
+
+buildext:
+  apt:
+    build_depends:
+      - extra-cmake-modules
+      - libkf5dbusaddons-dev
+      - libkf5doctools-dev
+      - libkf5i18n-dev
+      - libkf5kio-dev
+      - libkf5notifications-dev
+      - libkf5widgetsaddons-dev
+      - gettext
+    depends:
+      - libkf5coreaddons5
+      - libkf5configwidgets5
+      - libkf5dbusaddons5
+      - libkf5i18n5
+      - libkf5kiowidgets5
+      - libkf5notifications5
+      - libkf5widgetsaddons5
